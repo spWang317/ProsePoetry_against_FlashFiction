@@ -2,12 +2,12 @@
 """Figures of the article and the Supplementary Information.
 
 Run from the repository root:
-    python code/06_figures.py --out_dir outputs/figures
+    python code/14_figures.py --out_dir outputs/figures
 
-Inputs: outputs/tables/effect_sizes.csv, outputs/statistics/<encoder>/Pure_Metrics_Data_Final_5D.csv,
+Inputs: outputs/tables/genre_differences_book_level.csv, outputs/statistics/<encoder>/Pure_Metrics_Data_Final_5D.csv,
         data/corpus_table.csv (sentence counts of every text), data/sample_rows.csv.
 Outputs (PDF and PNG): Figure1 (schematic of the five measures), Figure2 (length distributions),
-        Figure3 (distributions of the measures), Figure4 (effect sizes under three encoders),
+        Figure3 (distributions of the measures), Figure4 (effect sizes under three encoders, book-level intervals),
         FigureS1 (distance to the genre centre), FigureS2 (pairwise relations between the measures).
 """
 import os, argparse
@@ -191,21 +191,28 @@ def figure3(out_dir):
 
 # ------------------------------------------------------------------ Figure 4: effect sizes under three encoders
 def figure4(out_dir):
-    e = pd.read_csv(NUM + "effect_sizes.csv")
+    """Cliff's delta with book-level bootstrap intervals. A filled marker means that the three criteria of the
+    decision rule are met for that encoder (book-level interval excludes 0, book-clustered regression with
+    BH-adjusted p < 0.05, same sign); an open marker means otherwise."""
+    e = pd.read_csv(NUM + "genre_differences_book_level.csv")
+    e = e[e.variant == "main"]
+    assert len(e) == 15
+    lim = 0.36
+    assert e.book_CI_low.min() > -lim and e.book_CI_high.max() < lim
     fig, ax = plt.subplots(figsize=(4.3, 3.1))
     offsets = [0.24, 0.0, -0.24]
     for k, (m, lab) in enumerate(METRICS):
         y0 = len(METRICS) - 1 - k
         if k % 2 == 0:
             ax.axhspan(y0 - 0.5, y0 + 0.5, color="#f4f4f2", lw=0, zorder=0)
-        for (enc, enc_lab, marker), off in zip(ENCODERS, offsets):
-            r = e[(e.encoder == enc) & (e.metric == m)].iloc[0]
-            ax.plot([r.delta_CI_low, r.delta_CI_high], [y0 + off] * 2, color=INK, lw=1.0, zorder=2)
+        for (enc, _, marker), off in zip(ENCODERS, offsets):
+            r = e[(e.encoder == enc) & (e.measure == m)].iloc[0]
+            ax.plot([r.book_CI_low, r.book_CI_high], [y0 + off] * 2, color=INK, lw=1.0, zorder=2)
             ax.plot(r.cliffs_delta, y0 + off, marker=marker, ms=5.5, mec=INK, mew=1.0,
-                    mfc=INK if r.OLS_p < 0.05 else "white", zorder=3)
+                    mfc=INK if bool(r.distinguishable) else "white", zorder=3)
     ax.axvline(0, color=MUTED, lw=0.8)
     ax.set_yticks(range(len(METRICS))); ax.set_yticklabels([lab for _, lab in METRICS][::-1])
-    ax.set_ylim(-0.5, len(METRICS) - 0.5); ax.set_xlim(-0.32, 0.32)
+    ax.set_ylim(-0.5, len(METRICS) - 0.5); ax.set_xlim(-lim, lim)
     ax.set_xlabel(r"Cliff's $\Delta$")
     ax.text(0.0, -0.105, r"$\leftarrow$ larger in prose poetry", transform=ax.transAxes, fontsize=7.5, color=MUTED, ha="left", va="top")
     ax.text(1.0, -0.105, r"larger in flash fiction $\rightarrow$", transform=ax.transAxes, fontsize=7.5, color=MUTED, ha="right", va="top")
@@ -217,7 +224,7 @@ def figure4(out_dir):
     fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.42, -0.02), ncol=3, fontsize=7.5, handletextpad=0.3, columnspacing=1.2)
     # fill of the marker: one key that shows the three shapes together, filled and open
     key = lambda fill: tuple(plt.Line2D([], [], marker=mk, ls="", ms=5, mec=INK, mew=1.0, mfc=fill) for _, _, mk in ENCODERS)
-    fig.legend(handles=[key(INK), key("white")], labels=[r"length-controlled $p < 0.05$", r"length-controlled $p \geq 0.05$"],
+    fig.legend(handles=[key(INK), key("white")], labels=["all three criteria met", "otherwise"],
                handler_map={tuple: HandlerTuple(ndivide=None, pad=0.5)}, handlelength=3.4,
                loc="upper center", bbox_to_anchor=(0.42, -0.085), ncol=2, fontsize=7.5, handletextpad=0.5, columnspacing=1.6)
     save(fig, out_dir, "Figure4")

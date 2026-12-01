@@ -9,8 +9,8 @@
  "seed": 42,
  "bootstrap_resamples": 10000,
  "scripts_md5": {
-  "code/03_tables.py": "999ccd013e9ec5261cddc8585bdce573",
-  "code/measures_and_statistics.py": "2b1a979a09f2296492840aa7ba1abd5d"
+  "code/03_tables.py": "1aabb06bc71238b92923121e5256f0f6",
+  "code/measures_and_statistics.py": "bdb13970835de9abe9b17f487f134c01"
  },
  "inputs_md5": {
   "data/embeddings/FlashFiction_embs_bge-m3.pkl": "7aebe2fe93713082139cc22061d213ec",
@@ -18,7 +18,6 @@
   "data/embeddings/FlashFiction_embs_me5-large.pkl": "be4548dbb5460f2865b5b9c86628887f",
   "data/embeddings/ProsePoem_embs_bge-m3.pkl": "379788a3bfc930adbb703f43dfa97561",
   "data/embeddings/ProsePoem_embs_ko-sroberta-multitask.pkl": "bff984da69b090d02645210cd49d8902",
-  "data/embeddings/ProsePoem_embs_me5-large.pkl": "8da6ead60b5d73ab79dbe47cbe94065d",
-  "data/embeddings/word_baseline.json": "5400eada7b39ff74a5cd726e0f7ba176"
+  "data/embeddings/ProsePoem_embs_me5-large.pkl": "8da6ead60b5d73ab79dbe47cbe94065d"
  }
 }

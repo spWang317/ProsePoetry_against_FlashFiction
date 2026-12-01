@@ -7,7 +7,9 @@ Needs the sentence lists written by segment_corpus.py (text; not included).
 
 The trajectory sentences of every sampled text are embedded with the three encoders (unit-length vectors,
 one row per sentence). The word-level baseline classifies the genre of a text from the words of its
-trajectory sentences (TF-IDF; random forest and logistic regression, 10-fold stratified cross-validation).
+trajectory sentences (TF-IDF; random forest and logistic regression, 10-fold stratified cross-validation with
+folds of texts). pool_measures_and_baselines.py repeats it with folds grouped by book and checks that it reproduces
+these scores.
 
 Outputs in --out (no text)
     <Genre>_embs_<encoder>.pkl   sentence embeddings and lengths of the sampled texts, in the order of the sample
@@ -125,7 +127,7 @@ def main():
     # word-level baseline
     texts = np.array([" ".join(sl) for genre in GENRES for sl in docs[genre][1]], dtype=object)
     y = np.array([1 if genre == "FlashFiction" else 0 for genre in GENRES for _ in docs[genre][1]])
-    # the same two classifiers as the length and five-measure rows of Table 3 (03_tables.py), on the TF-IDF vectors
+    # the two classifiers of the classification table (analysis_functions.CLASSIFIERS, without the scaling), on the TF-IDF vectors
     vectorizer = lambda: TfidfVectorizer(analyzer="word", token_pattern=r"(?u)\S+", min_df=2, sublinear_tf=True)
     classifiers = {"random_forest": RandomForestClassifier(n_estimators=300, random_state=42, class_weight="balanced"),
                    "logistic_regression": LogisticRegression(max_iter=5000)}

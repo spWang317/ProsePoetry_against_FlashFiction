@@ -1,0 +1,19 @@
+ko-sroberta-multitask    main                         n = 758: distinguishable = delta, surprisal_std, global_resonance, curvature
+ko-sroberta-multitask    cluster_by_author            n = 758: distinguishable = delta, surprisal_std, global_resonance
+ko-sroberta-multitask    spline_covariates            n = 758: distinguishable = delta, global_resonance, curvature
+ko-sroberta-multitask    same_segmentation            n = 498: distinguishable = 
+ko-sroberta-multitask    without_translated           n = 713: distinguishable = delta, surprisal_std, global_resonance
+ko-sroberta-multitask    prose_poems_from_2006        n = 724: distinguishable = delta, surprisal_std, global_resonance, curvature
+bge-m3                   main                         n = 758: distinguishable = delta, global_resonance, curvature
+bge-m3                   cluster_by_author            n = 758: distinguishable = delta, global_resonance, curvature
+bge-m3                   spline_covariates            n = 758: distinguishable = delta, global_resonance, curvature
+bge-m3                   same_segmentation            n = 498: distinguishable = 
+bge-m3                   without_translated           n = 713: distinguishable = delta, global_resonance, curvature
+bge-m3                   prose_poems_from_2006        n = 724: distinguishable = delta, global_resonance, curvature
+multilingual-e5-large    main                         n = 758: distinguishable = curvature, spec_centroid
+multilingual-e5-large    cluster_by_author            n = 758: distinguishable = 
+multilingual-e5-large    spline_covariates            n = 758: distinguishable = curvature, spec_centroid
+multilingual-e5-large    same_segmentation            n = 498: distinguishable = 
+multilingual-e5-large    without_translated           n = 713: distinguishable = curvature, spec_centroid
+multilingual-e5-large    prose_poems_from_2006        n = 724: distinguishable = curvature
+written outputs/tables

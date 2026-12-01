@@ -1,0 +1,13 @@
+ko-sroberta-multitask    delta            carries order False | Δ order-free +0.173 (pass) | Δ order +0.100 (pass) | order component passes with the observed sign True
+ko-sroberta-multitask    surprisal_std    carries order True | Δ order-free +0.200 (pass) | Δ order +0.012 (no) | order component passes with the observed sign False
+ko-sroberta-multitask    curvature        carries order True | Δ order-free +0.122 (pass) | Δ order +0.125 (pass) | order component passes with the observed sign True
+ko-sroberta-multitask    spec_centroid    carries order False | Δ order-free +0.116 (no) | Δ order -0.118 (pass) | order component passes with the observed sign True
+bge-m3                   delta            carries order False | Δ order-free +0.166 (pass) | Δ order +0.117 (no) | order component passes with the observed sign False
+bge-m3                   surprisal_std    carries order True | Δ order-free +0.263 (pass) | Δ order -0.094 (no) | order component passes with the observed sign False
+bge-m3                   curvature        carries order True | Δ order-free +0.093 (pass) | Δ order +0.183 (pass) | order component passes with the observed sign True
+bge-m3                   spec_centroid    carries order False | Δ order-free -0.002 (no) | Δ order -0.078 (no) | order component passes with the observed sign False
+multilingual-e5-large    delta            carries order False | Δ order-free +0.109 (no) | Δ order +0.101 (no) | order component passes with the observed sign False
+multilingual-e5-large    surprisal_std    carries order True | Δ order-free +0.207 (pass) | Δ order -0.043 (no) | order component passes with the observed sign False
+multilingual-e5-large    curvature        carries order True | Δ order-free +0.081 (no) | Δ order +0.154 (pass) | order component passes with the observed sign True
+multilingual-e5-large    spec_centroid    carries order False | Δ order-free +0.014 (no) | Δ order -0.165 (pass) | order component passes with the observed sign True
+written outputs/tables

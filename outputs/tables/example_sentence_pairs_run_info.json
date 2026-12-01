@@ -1,0 +1,26 @@
+{
+ "python": "3.12.13",
+ "torch": "2.9.1",
+ "sentence_transformers": "5.2.0",
+ "encoders": [
+  {
+   "tag": "ko-sroberta-multitask",
+   "model": "jhgan/ko-sroberta-multitask",
+   "revision": "8fca7c9c98c26599be0e14b9916b11a756a26f19",
+   "sentence_prefix": ""
+  },
+  {
+   "tag": "bge-m3",
+   "model": "BAAI/bge-m3",
+   "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+   "sentence_prefix": ""
+  },
+  {
+   "tag": "me5-large",
+   "model": "intfloat/multilingual-e5-large",
+   "revision": "3d7cfbdacd47fdda877c5cd8a79fbcc4f2a574f3",
+   "sentence_prefix": "query: "
+  }
+ ],
+ "pairs_md5": "8da5b7dba404ae3dec92d0d45e67f1bb"
+}

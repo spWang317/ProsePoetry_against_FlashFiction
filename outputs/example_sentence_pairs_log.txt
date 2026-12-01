@@ -1,0 +1,4 @@
+ko-sroberta-multitask [ 0.832  0.424  0.349 -0.041]
+bge-m3 [0.917 0.606 0.597 0.428]
+me5-large [0.972 0.862 0.884 0.833]
+written outputs/tables

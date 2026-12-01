@@ -6,7 +6,7 @@ Run from the repository root (one encoder per call):
 
 Reads two embedding files (data/embeddings/). Writes to --out_dir the measures of every text, the per-measure
 tests (Mann-Whitney U with BH-FDR, Cliff's delta, length-controlled OLS with HC3 errors), the correlations and
-variance inflation factors of the measures, the multivariate comparison (PERMANOVA, dispersion) and the ablation.
+variance inflation factors of the measures and the multivariate comparison (PERMANOVA, dispersion).
 """
 import os
 import pickle
@@ -19,13 +19,7 @@ from scipy.signal import periodogram
 import statsmodels.formula.api as smf
 from statsmodels.stats.multitest import multipletests
 from statsmodels.tools.tools import add_constant
-from sklearn.base import clone
-from sklearn.pipeline import Pipeline
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import StratifiedKFold
 from sklearn.preprocessing import StandardScaler
-from sklearn.metrics import f1_score, roc_auc_score
 from statsmodels.stats.outliers_influence import variance_inflation_factor
 
 # =========================================================
@@ -249,36 +243,6 @@ def run_analysis(ff_pkl=DEFAULT_FF_PKL, pp_pkl=DEFAULT_PP_PKL, out_dir=DEFAULT_O
         f.write(f"pseudo-F: {f_stat:.6f}\np-value: {p_perm:.6f}\nSS_between: {ssa:.6f}\nSS_within: {ssw:.6f}\n\n")
         f.write(f"Dispersion_F: {disp_res['dispersion_F']:.6f}\nDispersion_p: {disp_res['dispersion_p']:.6f}")
 
-    print("\n[Step 4] Ablation (random forest and logistic regression)...")
-    skf = StratifiedKFold(n_splits=10, shuffle=True, random_state=42)
-    classifiers = {
-        "random forest": Pipeline([("scaler", StandardScaler()), ("clf", RandomForestClassifier(n_estimators=300, random_state=42, class_weight="balanced"))]),
-        "logistic regression": Pipeline([("scaler", StandardScaler()), ("clf", LogisticRegression(max_iter=5000))]),
-    }
-    X_raw, y = df[metrics_list].values, df["is_flash"].values
-
-    def cv_scores(pipe, X):
-        f1s, aucs = [], []
-        for tr, te in skf.split(X, y):
-            p = clone(pipe).fit(X[tr], y[tr])
-            f1s.append(f1_score(y[te], p.predict(X[te])))
-            aucs.append(roc_auc_score(y[te], p.predict_proba(X[te])[:, 1]))
-        return f1s, aucs
-
-    ab_rows = []
-    for clf_name, pipe in classifiers.items():
-        f1s_f, aucs_f = cv_scores(pipe, X_raw)                                   # all five measures
-        full_f1, full_auc = np.mean(f1s_f), np.mean(aucs_f)
-        ab_rows.append({"Classifier": clf_name, "Dropped": "None (Full)", "F1_mean": full_f1, "F1_std": np.std(f1s_f),
-                        "AUROC_mean": full_auc, "AUROC_std": np.std(aucs_f)})
-        for i, met in enumerate(metrics_list):                                   # one measure left out
-            f1s_s, aucs_s = cv_scores(pipe, np.delete(X_raw, i, axis=1))
-            m_f1, m_auc = np.mean(f1s_s), np.mean(aucs_s)
-            ab_rows.append({"Classifier": clf_name, "Dropped": met, "F1_mean": m_f1, "F1_std": np.std(f1s_s),
-                            "AUROC_mean": m_auc, "AUROC_std": np.std(aucs_s),
-                            "Drop_F1": full_f1 - m_f1, "Drop_AUROC": full_auc - m_auc})
-
-    pd.DataFrame(ab_rows).to_csv(os.path.join(out_dir, "Ablation_Study_Results_5D.csv"), index=False)
     print(f"\nAll analysis stages complete. Results saved in {out_dir}")
 
 if __name__ == "__main__":

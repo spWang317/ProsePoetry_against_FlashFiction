@@ -1,0 +1,7 @@
+{'encoder': 'ko-sroberta-multitask', 'column': 'omega_minus_white', 'cliffs_delta': -0.05060532856217932, 'p_BH': 0.332173632409522, 'distinguishable': False}
+{'encoder': 'ko-sroberta-multitask', 'column': 'omega_unpadded', 'cliffs_delta': -0.0693047249740673, 'p_BH': 0.5313721172421726, 'distinguishable': False}
+{'encoder': 'bge-m3', 'column': 'omega_minus_white', 'cliffs_delta': -0.044465020432884764, 'p_BH': 0.3985162132572554, 'distinguishable': False}
+{'encoder': 'bge-m3', 'column': 'omega_unpadded', 'cliffs_delta': -0.07348180533413162, 'p_BH': 0.43511930436332724, 'distinguishable': False}
+{'encoder': 'multilingual-e5-large', 'column': 'omega_minus_white', 'cliffs_delta': -0.13002554980820238, 'p_BH': 0.012897848790830153, 'distinguishable': True}
+{'encoder': 'multilingual-e5-large', 'column': 'omega_unpadded', 'cliffs_delta': -0.1724089918616551, 'p_BH': 0.010884684569969442, 'distinguishable': True}
+written outputs/tables

@@ -6,9 +6,8 @@ Run from the repository root:
 
 Outputs (CSV, one file per table) and a run record (run_info.json):
     length_parity.csv            sentence counts and words per sentence of the two genres
-    effect_sizes.csv             Cliff's delta, probability of superiority, bootstrap CI, MWU, OLS
-    permanova.csv                multivariate location and dispersion, variance explained
-    classification.csv           document-level classification from length, from the words and from the five measures
+    effect_sizes.csv             Cliff's delta, probability of superiority, text-level bootstrap CI, MWU, OLS (HC3)
+    permanova.csv                multivariate location and dispersion (text-level permutations), variance explained
     spectral_window.csv          documents whose series of move lengths exceeds the 64-point window
     metric_relations.csv         rank correlations between the five measures
 """
@@ -19,12 +18,6 @@ import statsmodels.formula.api as smf
 from scipy.stats import mannwhitneyu
 from scipy.spatial.distance import pdist, squareform
 from statsmodels.stats.multitest import multipletests
-from sklearn.dummy import DummyClassifier
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import accuracy_score, f1_score, roc_auc_score
-from sklearn.model_selection import StratifiedKFold
-from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -40,7 +33,6 @@ ENCODERS = {  # label -> embedding files (flash fiction, prose poetry)
     "bge-m3": (EMB + "FlashFiction_embs_bge-m3.pkl", EMB + "ProsePoem_embs_bge-m3.pkl"),
     "multilingual-e5-large": (EMB + "FlashFiction_embs_me5-large.pkl", EMB + "ProsePoem_embs_me5-large.pkl"),
 }
-WORD_BASELINE = EMB + "word_baseline.json"   # TF-IDF classifiers (random forest, logistic regression), computed with the source texts
 N_BOOT = 10000
 
 
@@ -140,33 +132,6 @@ def permanova(df, encoder):
             "R2": ssa / (ssa + ssw), "Dispersion_F": disp["dispersion_F"], "Dispersion_p": disp["dispersion_p"]}
 
 
-def classification(df, encoder):
-    """10-fold stratified cross-validation (the folds of the ablation analysis)."""
-    y = df.is_flash.values
-    rf = lambda: make_pipeline(StandardScaler(), RandomForestClassifier(n_estimators=300, random_state=SEED, class_weight="balanced"))
-    lr = lambda: make_pipeline(StandardScaler(), LogisticRegression(max_iter=5000))
-    length = df[["T", "wps_traj"]].values
-    five = df[METRICS].values
-    sets = [("majority class", "-", lambda: DummyClassifier(strategy="most_frequent"), five),
-            ("length (trajectory sentences, words per sentence)", "random forest", rf, length),
-            ("length (trajectory sentences, words per sentence)", "logistic regression", lr, length),
-            ("five measures", "random forest", rf, five),
-            ("five measures", "logistic regression", lr, five)]
-    folds = list(StratifiedKFold(10, shuffle=True, random_state=SEED).split(five, y))
-    rows = []
-    for name, clf_name, make, X in sets:
-        acc, f1, auc = [], [], []
-        for tr, te in folds:
-            model = make().fit(X[tr], y[tr])
-            acc.append(accuracy_score(y[te], model.predict(X[te])))
-            f1.append(f1_score(y[te], model.predict(X[te])))
-            auc.append(roc_auc_score(y[te], model.predict_proba(X[te])[:, 1]))
-        rows.append({"encoder": encoder, "features": name, "classifier": clf_name,
-                     "accuracy": np.mean(acc), "accuracy_sd": np.std(acc), "F1": np.mean(f1), "F1_sd": np.std(f1),
-                     "AUROC": np.mean(auc), "AUROC_sd": np.std(auc)})
-    return rows
-
-
 def spectral_window(df):
     """The spectrum uses a 64-point window: shorter series of moves are zero-padded, longer ones use their first 64 moves."""
     steps = df["T"] - 1
@@ -205,16 +170,7 @@ def main():
     print("\n== permanova"); print(save([permanova(df, enc) for enc, df in data.items()], "permanova.csv").round(4).to_string(index=False))
     print("\n== metric_relations"); print(save([metric_relations(df, enc) for enc, df in data.items()], "metric_relations.csv").round(3).to_string(index=False))
 
-    cl = [r for enc, df in data.items() for r in classification(df, enc)]
-    bow = json.load(open(WORD_BASELINE))
-    assert bow["n_flash_fiction"] == int(ref.is_flash.sum()) and bow["n_prose_poem"] == int((1 - ref.is_flash).sum())
-    for name in ["random_forest", "logistic_regression"]:
-        r = bow[name]
-        cl.append({"encoder": "-", "features": "words (TF-IDF)", "classifier": name.replace("_", " "),
-                   "accuracy": r["accuracy"]["mean"], "accuracy_sd": r["accuracy"]["sd"], "F1": r["f1"]["mean"],
-                   "F1_sd": r["f1"]["sd"], "AUROC": r["roc_auc"]["mean"], "AUROC_sd": r["roc_auc"]["sd"]})
-    print("\n== classification"); print(save(cl, "classification.csv").round(3).to_string(index=False))
-    inputs = sorted({p for f in ENCODERS.values() for p in f} | {WORD_BASELINE})
+    inputs = sorted({p for f in ENCODERS.values() for p in f})
     info = {"python": platform.python_version(), "platform": platform.platform(), "numpy": np.__version__,
             "pandas": pd.__version__, "scipy": scipy.__version__, "scikit-learn": sklearn.__version__,
             "statsmodels": statsmodels.__version__, "seed": SEED, "bootstrap_resamples": N_BOOT,

@@ -1,0 +1,13 @@
+ko-sroberta-multitask source-text split distinguishable: ['delta', 'curvature']
+ko-sroberta-multitask mean-centred distinguishable: ['surprisal_std', 'curvature']
+ko-sroberta-multitask whitened distinguishable: ['curvature']
+bge-m3 source-text split distinguishable: ['delta', 'global_resonance', 'curvature']
+bge-m3 mean-centred distinguishable: ['global_resonance', 'curvature']
+bge-m3 whitened distinguishable: ['curvature']
+multilingual-e5-large source-text split distinguishable: ['curvature', 'spec_centroid']
+multilingual-e5-large mean-centred distinguishable: ['delta', 'surprisal_std', 'global_resonance', 'curvature', 'spec_centroid']
+multilingual-e5-large whitened distinguishable: ['curvature']
+ko-sroberta-multitask draws done
+bge-m3 draws done
+multilingual-e5-large draws done
+written outputs/tables
