@@ -1,0 +1,20 @@
+{
+ "finished": "2026-12-24 19:17:20",
+ "python": "3.10.19",
+ "kss": "6.0.6",
+ "kss_backend": "auto",
+ "transformers": "4.57.3",
+ "sentence_transformers": "5.2.0",
+ "model": "jhgan/ko-sroberta-multitask",
+ "revision": "8fca7c9c98c26599be0e14b9916b11a756a26f19",
+ "max_seq_length": 128,
+ "n_sentences": 19730,
+ "n_over_limit": 17,
+ "inputs_md5": {
+  "Flashfiction_0024.csv": "4d0dbdc37cd70ef8b5c557515b520297",
+  "Prosepoem_0024.csv": "01c07c7ef24177f43dde695c95a7b2ec",
+  "corpus_table.csv": "2e08730680e012fffad2f40097e1983a",
+  "sample_rows.csv": "d980bf60bd0a96f51df04ce8ee91004e"
+ },
+ "script_md5": "570b5faccd3c40e0df0179ec0e26cdb1"
+}

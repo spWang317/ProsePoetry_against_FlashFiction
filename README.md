@@ -16,6 +16,8 @@ data/
   matching_pool/             the five measures and the surface features of the 6,237 texts eligible for matching,
                              fold scores of the word TF-IDF classifiers, and the record of that run
   example_sentence_pairs.csv four sentence pairs written for Table 1 (not taken from the corpus)
+  over_limit_texts.csv       the 16 texts of the analysis sample with a sentence longer than the input limit of the primary
+                             encoder; over_limit_texts_run_info.json is the record of that run
   segmentation_record.json, embedding_record.json
                              records written by segment_corpus.py and embed_sample.py
 code/
@@ -24,8 +26,10 @@ code/
     embed_sample.py                  sentence embeddings of the analysis sample under three encoders
     pool_measures_and_baselines.py   measures of every text eligible for matching (as embedded, mean-centred,
                                      whitened; both sentence splits), surface features, word TF-IDF classifiers
+    list_over_limit_texts.py         texts of the analysis sample with a sentence longer than the input limit of the
+                                     primary encoder; writes data/over_limit_texts.csv
   measures_and_statistics.py   the five measures and the per-encoder statistics
-  analysis_functions.py        functions shared by 06 to 12: analysis sample, book-level decision rule, matching
+  analysis_functions.py        functions shared by 06 to 22: analysis sample, book-level decision rule, matching
                                rule, classifiers
   01_length_matching.py        length matching of the two genres
   02_export_embeddings.py      transformation applied to the encoder outputs (needs the outputs of embed_sample.py,
@@ -42,7 +46,18 @@ code/
                                classification from surface features and word TF-IDF
   12_order_share_and_variant_counts.py
   13_example_sentence_pairs.py cosine similarity of the example pairs (needs sentence-transformers)
-  14_figures.py
+  14_figures.py                all figures (Figure 3 reads the tables written by 22)
+  15_wild_cluster_bootstrap.py wild cluster bootstrap of the genre coefficient, with books as clusters
+  16_leave_books_out.py        the largest book left out; each book left out in turn
+  17_dialogue.py               proportion of dialogue as a covariate; texts without quotation marks; global resonance by
+                               words per sentence
+  18_pool_subsets.py           matching within the texts whose two sentence counts agree; interval of Cliff's delta from
+                               resampled books of the eligible texts
+  19_block_shuffle_and_order_share.py   shuffling in blocks of two or three sentences; interval of the order share
+  20_joint_classification.py   classification from length and the five measures together, against length
+  21_without_over_limit_texts.py   the analysis without the texts of data/over_limit_texts.csv
+  22_manuscript_tables.py      Table 3, the seven checks of Table 4 and the counts of Supplementary Table S7, assembled
+                               from the outputs of the other scripts
   run_record.py                software versions and md5 of scripts, data and outputs
 outputs/                     output of the scripts above, as reported in the article
 environment/                 software environment of the steps that need the source texts
@@ -54,7 +69,7 @@ LICENSE-DATA                 licence of the data and outputs (CC BY 4.0)
 
 ## Reproducing the results
 
-The analysis runs in this order: `segment_corpus.py` → `01` → `embed_sample.py` → `02` → `measures_and_statistics.py` → `03` → `04` → `05` → `pool_measures_and_baselines.py` → `06` → `07` → … → `14`. The three scripts in `requires_source_texts/` and `02_export_embeddings.py` need files that are not included; their outputs are in `data/`. The other steps run on the files of this repository.
+The analysis runs in this order: `segment_corpus.py` → `01` → `embed_sample.py` → `02` → `measures_and_statistics.py` → `03` → `04` → `05` → `pool_measures_and_baselines.py` → `list_over_limit_texts.py` → `06` → … → `13` → `15` → … → `22` → `14`. `14` comes last because Figure 3 is drawn from the tables written by `22`. The four scripts in `requires_source_texts/` and `02_export_embeddings.py` need files that are not included; their outputs are in `data/`. The other steps run on the files of this repository.
 
 Python 3.12 with the packages in `requirements.txt` (the embedding files need NumPy 2). Run from the repository root.
 
@@ -80,11 +95,19 @@ python code/10_spectral_centroid_white_noise.py > outputs/spectral_centroid_whit
 python code/11_matching_pool_analyses.py > outputs/matching_pool_analyses_log.txt
 python code/12_order_share_and_variant_counts.py > outputs/order_share_and_variant_counts_log.txt
 python code/13_example_sentence_pairs.py > outputs/example_sentence_pairs_log.txt
+python code/15_wild_cluster_bootstrap.py > outputs/wild_cluster_bootstrap_log.txt
+python code/16_leave_books_out.py > outputs/leave_books_out_log.txt
+python code/17_dialogue.py > outputs/dialogue_log.txt
+python code/18_pool_subsets.py > outputs/pool_subsets_log.txt
+python code/19_block_shuffle_and_order_share.py > outputs/block_shuffle_log.txt
+python code/20_joint_classification.py > outputs/joint_classification_log.txt
+python code/21_without_over_limit_texts.py > outputs/without_over_limit_texts_log.txt
+python code/22_manuscript_tables.py > outputs/manuscript_tables_log.txt
 python code/14_figures.py --out_dir outputs/figures
 python code/run_record.py
 ```
 
-`sh run_all.sh` runs the same commands (`PYTHON=<interpreter> sh run_all.sh` to choose the interpreter). The scripts overwrite the files in `outputs/`. On a laptop `07` and `11` take roughly ten minutes each and the other steps a few minutes or less. `13` computes sentence embeddings and needs `sentence-transformers` 5.2.0 and PyTorch 2.9.1, which are not in `requirements.txt`; it downloads the three encoders, and `run_all.sh` leaves it out when the package is not installed.
+`sh run_all.sh` runs the same commands (`PYTHON=<interpreter> sh run_all.sh` to choose the interpreter). The scripts overwrite the files in `outputs/`. On a laptop `11` takes about half an hour, `19` about ten minutes, `07` and `18` about five minutes each, and the other steps two minutes or less. `13` computes sentence embeddings and needs `sentence-transformers` 5.2.0 and PyTorch 2.9.1, which are not in `requirements.txt`; it downloads the three encoders, and `run_all.sh` leaves it out when the package is not installed.
 
 ### Where each table and figure comes from
 
@@ -96,28 +119,33 @@ Files without a folder are in `outputs/tables/`.
 | Table 2a, stages of the matching | `01` | `outputs/length_matching.txt` |
 | Table 2b, lengths of the two genres | `03`, `05` | `length_parity.csv`, `outputs/sample_composition.txt` |
 | Table 2c, books, authors, texts per book, translated works | `05`, `12` | `outputs/sample_composition.txt`, `texts_per_book.csv` |
-| Table 3 and Supplementary Table S2a, genre differences judged at the level of the book | `06` | `genre_differences_book_level.csv` (rows with `variant` = `main`); medians in `effect_sizes.csv` |
-| Table 4, classification of single texts | `09`, `11` | `classification_summary.csv` (majority class, length, five measures), `baseline_classification_summary.csv` (surface features, word TF-IDF) |
-| Figures 1 to 4, Supplementary Figures S1 and S2 | `14` | `outputs/figures/` |
+| Table 3, genre differences in the redrawn samples, the analysis sample and the mixed model | `22`, from `06`, `08`, `11`, `15`, `18` | `table3_draws.csv` (redrawn samples and the interval from resampled books), `table3_sample.csv` (analysis sample, both p values, mixed model) |
+| Table 4, seven checks | `22` | `robust_differences.csv` |
+| Table 5, classification of single texts | `09`, `11`, `20` | `classification_summary.csv` (length, five measures), `joint_classification_summary.csv` (length and five measures), `baseline_classification_summary.csv` (surface features, word TF-IDF) |
+| Figures 1 to 3, Supplementary Figures S1 to S3 | `14` | `outputs/figures/` |
 | Supplementary Table S1, composition of the pool and the sample | `05` | `outputs/sample_composition.txt` |
-| Supplementary Table S2b, the same tests with the text as the unit | `03` | `effect_sizes.csv` |
-| Supplementary Table S3, PERMANOVA and spread | `08`, `03`, `measures_and_statistics.py` | `permanova_book_permutation.csv` (book-level permutations), `permanova.csv` and `outputs/statistics/*/Dispersion_Check_5D.csv` (text-level permutations) |
+| Supplementary Table S2a, analysis sample judged at the level of the book | `06`, `15` | `genre_differences_book_level.csv` (rows with `variant` = `main`), `wild_cluster_bootstrap.csv`; medians in `effect_sizes.csv` |
+| Supplementary Table S2b, median of the redrawn samples and interval from resampled books | `11`, `18` | `repeated_matching.csv` (`source-length grid 2 x 1.5`), `pool_book_bootstrap.csv` |
+| Supplementary Table S3, PERMANOVA and spread | `08`, `03`, `measures_and_statistics.py` | `permanova_book_permutation.csv` (statistics and book-level permutations), `permanova.csv` (sums of squares) |
 | Supplementary Table S4, correlations and variance inflation factors | `measures_and_statistics.py`, `03` | `outputs/statistics/*/Metric_Orthogonality_Spearman.csv`, `Metric_VIF_5D.csv`, `metric_relations.csv` |
 | Supplementary Table S5, distribution statistics | `04` | `outputs/statistics/ko-sroberta-multitask/Distribution_Statistics.csv` |
-| Supplementary Table S6, sentence order | `07`, `12` | `sentence_order_shuffle.csv`, `sentence_order_shuffle_per_text.csv`, `order_share.csv` |
-| Supplementary Table S7, counts over the variants | `12` | `variant_counts.csv` |
-| Supplementary Table S8, variants of the treatment of length | `06`, `11` | `genre_differences_book_level.csv` (`spline_covariates`, `same_segmentation`), `pool_genre_differences.csv` (`source-text split`, `trajectory-length matching, seed 42`), `repeated_matching.csv` (`trajectory-length grid 2 x 1.5`) |
-| Supplementary Table S9, variants of the sample and of the draw | `06`, `11` | `genre_differences_book_level.csv` (`without_translated`, `prose_poems_from_2006`, `cluster_by_author`), `repeated_matching.csv` (`source-length grid …`, `pool comparison …`) |
+| Supplementary Table S6, sentence order | `07`, `19` | `sentence_order_shuffle.csv` (a, b, c), `order_share_interval.csv` (c), `block_shuffle.csv` (d); values per text in `sentence_order_shuffle_per_text.csv` and `block_shuffle_per_text.csv` |
+| Supplementary Table S7, encoders that meet the criteria in each variant | `22` | `variants_by_measure.csv` |
+| Supplementary Table S8, variants of length and segmentation | `06`, `11`, `17` | `genre_differences_book_level.csv` (`spline_covariates`, `same_segmentation`), `pool_genre_differences.csv` (`source-text split`, `trajectory-length matching, seed 42`), `repeated_matching.csv` (`trajectory-length grid 2 x 1.5`), `global_resonance_by_words_per_sentence.csv` |
+| Supplementary Table S9, variants of the sample and of the draw, influence of books | `06`, `11`, `16`, `21` | `genre_differences_book_level.csv` (`without_translated`, `prose_poems_from_2006`, `cluster_by_author`), `repeated_matching.csv` (`source-length grid …`, `pool comparison …`), `largest_book_left_out.csv`, `each_book_left_out_summary.csv` (each removal in `each_book_left_out.csv`), `without_over_limit_texts.csv` |
 | Supplementary Table S10, variants of the measures and of the embeddings | `06`, `10`, `11` | `measure_definitions.csv`, `spectral_centroid_white_noise.csv`, `spectral_centroid_white_noise_by_length.csv`, `pool_genre_differences.csv` (`mean-centred`, `whitened`) |
 | Supplementary Table S11, variance shares and mixed models | `08` | `variance_shares.csv` |
-| Supplementary Table S12, paired comparisons and baselines | `09`, `11` | `classification_five_measures_vs_length.csv` and `.txt`, `baseline_classification_summary.csv`, `classification_five_measures_vs_baselines.csv`; fold scores in `classification_folds.csv` and `baseline_classification_folds.csv` |
-| Supplementary Methods: sentences longer than the input limit of an encoder, use of the fallback sentence split, texts longer than the 64-point window | `embed_sample.py`, `segment_corpus.py`, `03` | `data/embedding_record.json`, `data/segmentation_record.json`, `spectral_window.csv` |
+| Supplementary Table S12, performance by input and paired comparisons | `09`, `11`, `20` | (a) `classification_summary.csv`, `joint_classification_summary.csv`, `baseline_classification_summary.csv`; (b) `classification_length_and_measures_vs_length.csv`; (c) `classification_five_measures_vs_length.csv`; (d) `classification_five_measures_vs_baselines.csv`; fold scores in `classification_folds.csv`, `joint_classification_folds.csv` and `baseline_classification_folds.csv` |
+| Supplementary Table S13, dialogue | `17`, `18` | `dialogue_covariate.csv`, `dialogue_reduction.csv`, `texts_without_dialogue.csv`, `matching_within_segmentation_agreement.csv` |
+| Methods and Supplementary Methods: sentences longer than the input limit of an encoder, use of the fallback sentence split, texts longer than the 64-point window | `embed_sample.py`, `segment_corpus.py`, `03` | `data/embedding_record.json`, `data/segmentation_record.json`, `spectral_window.csv` |
 
 `outputs/statistics/<encoder>/` also holds the measures of every text of the sample (`Pure_Metrics_Data_Final_5D.csv`; `n_sent` is the trajectory sentence count and `n_sent_matching` the source-text sentence count), the text-level tests per measure (`Final_Summary_Table_5D.csv`), the multivariate test with text-level permutations (`PERMANOVA_Result_5D.txt`) and a log (`Stability_Log.txt`). `outputs/run_record.json` lists the software versions and the md5 of every script, data file and output file of the run that produced `outputs/`.
 
+Three tables in `outputs/tables/` are not reported directly: `order_share.csv` (`12`, point values of the order share, checked by `19`), `variant_counts.csv` (`12`, counts over the variants of `06` and `11`), and `effect_sizes.csv` (`03`), of which the article uses the medians and which also holds the tests with the text as the unit.
+
 ### The decision rule
 
-In `genre_differences_book_level.csv`, `measure_definitions.csv`, `pool_genre_differences.csv` and `spectral_centroid_white_noise.csv`, a genre difference is `distinguishable` for an encoder when three criteria hold together: the book-level bootstrap 95% interval of Cliff's delta excludes 0 (`book_CI_low`, `book_CI_high`; books resampled within genre, 10,000 resamples), the genre coefficient of the regression on log(1 + T) with book-clustered standard errors has a Benjamini–Hochberg adjusted p below 0.05 over the five measures (`beta`, `p`, `p_BH`), and delta and beta have the same sign. `borderline` marks an adjusted p between 0.03 and 0.07. Positive values of `cliffs_delta` and `beta` mean that the measure is larger in flash fiction.
+In `genre_differences_book_level.csv`, `measure_definitions.csv`, `pool_genre_differences.csv`, `spectral_centroid_white_noise.csv`, `largest_book_left_out.csv`, `dialogue_covariate.csv`, `texts_without_dialogue.csv` and `without_over_limit_texts.csv`, a genre difference is `distinguishable` for an encoder when three criteria hold together: the book-level bootstrap 95% interval of Cliff's delta excludes 0 (`book_CI_low`, `book_CI_high`; books resampled within genre, 10,000 resamples), the genre coefficient of the regression on log(1 + T) with book-clustered standard errors has a Benjamini–Hochberg adjusted p below 0.05 over the five measures (`beta`, `p`, `p_BH`), and delta and beta have the same sign. `borderline` marks an adjusted p between 0.03 and 0.07. For the analysis sample, `wild_cluster_bootstrap.csv` states the rule with this p (`criteria_met_with_CR1`) and with the p of the wild cluster bootstrap (`criteria_met_with_wild`); the article calls a difference distinguishable from zero when both hold. For repeated draws and for the removal of single books the rule is applied without the bootstrap interval. Positive values of `cliffs_delta` and `beta` mean that the measure is larger in flash fiction.
 
 ## Data
 
@@ -168,6 +196,10 @@ Written by `requires_source_texts/pool_measures_and_baselines.py` for the 6,237 
 | `tfidf_grouped.json` | accuracy, F1 and AUROC of the word TF-IDF classifiers in each of the 100 folds grouped by book, with the identifiers of the test texts of the fold (`<genre>:<sample_index>`) |
 | `run_info.json` | software versions, md5 of the input files, results of the checks of the run: the measures of the 758 sampled texts agree with `outputs/statistics/` within 1e-4 (the sentences are batched differently, so the vectors differ by floating-point noise) |
 
+### `data/over_limit_texts.csv`
+
+The texts of the analysis sample that contain a trajectory sentence longer than the input limit of `jhgan/ko-sroberta-multitask` (128 tokens, special tokens included), written by `requires_source_texts/list_over_limit_texts.py`: `genre` and `row` (as in `corpus_table.csv`), `n_sentences` (trajectory sentences of the text) and `n_over_limit` (sentences over the limit). `over_limit_texts_run_info.json` holds the software versions, the encoder revision, the counts and the md5 of the input files. No file contains text.
+
 ### `data/example_sentence_pairs.csv`
 
 Four pairs of Korean sentences written for Table 1 (same meaning in different words, two consecutive sentences, a metaphor and its plain statement, unrelated sentences). `13_example_sentence_pairs.py` embeds them with the three encoders.
@@ -189,6 +221,7 @@ Computed in `code/measures_and_statistics.py` (`compute_5d_metrics`) from the un
 - `segment_corpus.py` splits the texts listed in `data/corpus_table.csv` (`--rows`) into sentences under the two splits and writes `data/corpus_table.csv` and `data/segmentation_record.json` (sentence splitter and its backend, number of texts for which the fallback split was used: none).
 - `embed_sample.py` embeds the trajectory sentences of the analysis sample with the three encoders at fixed model revisions and counts the sentences longer than the input limit of each encoder. It writes the encoder outputs that `02_export_embeddings.py` transforms, `data/embeddings/word_baseline.json` and `data/embedding_record.json`.
 - `pool_measures_and_baselines.py` segments and embeds every text eligible for matching under both splits, computes the five measures from the vectors as embedded, mean-centred and whitened, counts the surface features in the raw text, and trains the word TF-IDF classifiers with folds grouped by book. It checks its segmentation against `data/corpus_table.csv` and its measures of the sample against `outputs/statistics/`, and writes `data/matching_pool/`.
+- `list_over_limit_texts.py` segments the texts of the analysis sample, checks the segmentation against `data/corpus_table.csv`, counts the tokens of each trajectory sentence with the tokenizer of the primary encoder, and writes `data/over_limit_texts.csv`.
 
 Sentence splitting uses KSS 6.0.6 with the Mecab backend through konlpy. With a different backend the sentence boundaries differ. The environment of these steps is recorded in `environment/` (conda export, `pip freeze`, the backend selected by KSS, and the Mecab installation). Mecab (mecab-ko 0.996/ko-0.9.2) and its dictionary (mecab-ko-dic) are system packages and have to be installed separately.
 

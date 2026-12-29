@@ -1,0 +1,5 @@
+eligible texts: {'FlashFiction': 2724, 'ProsePoem': 3513} | with equal sentence counts: {'FlashFiction': 466, 'ProsePoem': 3271}
+ko-sroberta-multitask done
+bge-m3 done
+multilingual-e5-large done
+written outputs/tables

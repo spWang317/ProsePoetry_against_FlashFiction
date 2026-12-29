@@ -1,0 +1,8 @@
+ko-sroberta-multitask: with the dialogue share as a covariate, criteria met: delta, surprisal_std, global_resonance
+ko-sroberta-multitask: texts without quotation marks, FF 90, PP 333
+bge-m3: with the dialogue share as a covariate, criteria met: delta, global_resonance, curvature
+bge-m3: texts without quotation marks, FF 90, PP 333
+multilingual-e5-large: with the dialogue share as a covariate, criteria met: spec_centroid
+multilingual-e5-large: texts without quotation marks, FF 90, PP 333
+dialogue share in the sample: {'median': {'FlashFiction': 0.0836653386454183, 'ProsePoem': 0.0}, '<lambda_0>': {'FlashFiction': 0.2796833773087071, 'ProsePoem': 0.9102902374670184}}
+written outputs/tables

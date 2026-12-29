@@ -1,0 +1,5 @@
+texts with a sentence over the limit: 16 (17 sentences)
+ko-sroberta-multitask: n = 742, criteria met: delta, surprisal_std, global_resonance, curvature
+bge-m3: n = 742, criteria met: delta, global_resonance, curvature
+multilingual-e5-large: n = 742, criteria met: curvature, spec_centroid
+written outputs/tables

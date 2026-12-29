@@ -22,5 +22,14 @@ $PY code/12_order_share_and_variant_counts.py > outputs/order_share_and_variant_
 if $PY -c "import sentence_transformers" 2>/dev/null; then
     $PY code/13_example_sentence_pairs.py > outputs/example_sentence_pairs_log.txt
 fi
+# 14 draws Figure 3 from the tables written by 22, so 15 to 22 run before it
+$PY code/15_wild_cluster_bootstrap.py > outputs/wild_cluster_bootstrap_log.txt
+$PY code/16_leave_books_out.py > outputs/leave_books_out_log.txt
+$PY code/17_dialogue.py > outputs/dialogue_log.txt
+$PY code/18_pool_subsets.py > outputs/pool_subsets_log.txt
+$PY code/19_block_shuffle_and_order_share.py > outputs/block_shuffle_log.txt
+$PY code/20_joint_classification.py > outputs/joint_classification_log.txt
+$PY code/21_without_over_limit_texts.py > outputs/without_over_limit_texts_log.txt
+$PY code/22_manuscript_tables.py > outputs/manuscript_tables_log.txt
 $PY code/14_figures.py --out_dir outputs/figures
 $PY code/run_record.py

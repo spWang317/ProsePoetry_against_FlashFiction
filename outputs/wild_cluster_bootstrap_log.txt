@@ -1,0 +1,20 @@
+ko-sroberta-multitask          measure  p_CR1_BH  p_wild_BH criteria_met_with_CR1 criteria_met_with_wild
+           delta  0.015381      0.011                  True                   True
+   surprisal_std  0.016697      0.027                  True                   True
+global_resonance  0.015381      0.027                  True                   True
+       curvature  0.023886      0.027                  True                   True
+   spec_centroid  0.492995      0.518                 False                  False
+bge-m3          measure  p_CR1_BH  p_wild_BH criteria_met_with_CR1 criteria_met_with_wild
+           delta  0.024890   0.016167                  True                   True
+   surprisal_std  0.399337   0.408750                 False                  False
+global_resonance  0.014815   0.016167                  True                   True
+       curvature  0.000908   0.003000                  True                   True
+   spec_centroid  0.567667   0.591900                 False                  False
+multilingual-e5-large          measure  p_CR1_BH  p_wild_BH criteria_met_with_CR1 criteria_met_with_wild
+           delta  0.101450   0.091167                 False                  False
+   surprisal_std  0.220924   0.246500                 False                  False
+global_resonance  0.220924   0.246500                 False                  False
+       curvature  0.020153   0.028000                  True                   True
+   spec_centroid  0.034714   0.054750                  True                  False
+decisions that differ between the two p values: 1
+written outputs/tables

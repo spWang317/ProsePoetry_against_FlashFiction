@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Counts and ratios read off the outputs of the scripts 06, 07 and 11 (Table 2c, Supplementary Tables S6c and S7).
+"""Counts and ratios read off the outputs of the scripts 06, 07 and 11, and the texts per book of Table 2c.
 
 1. Share of the genre coefficient that belongs to the order component: the regression coefficients of
    sentence_order_shuffle.csv (measure ~ genre + log(1 + T), same texts) add up exactly (observed = order-free +

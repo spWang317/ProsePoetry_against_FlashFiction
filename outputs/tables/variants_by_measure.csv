@@ -1,0 +1,20 @@
+variant,delta_encoders_meeting,delta_encoders_same_direction,curvature_encoders_meeting,curvature_encoders_same_direction,global_resonance_encoders_meeting,global_resonance_encoders_same_direction
+main,2.0,3.0,3.0,3.0,2.0,3.0
+cluster_by_author,2.0,3.0,1.0,3.0,2.0,3.0
+spline_covariates,2.0,3.0,3.0,3.0,2.0,3.0
+same_segmentation,0.0,3.0,0.0,3.0,0.0,2.0
+without_translated,2.0,3.0,2.0,3.0,2.0,3.0
+prose_poems_from_2006,2.0,3.0,3.0,3.0,2.0,3.0
+source-text split,2.0,3.0,3.0,3.0,1.0,3.0
+mean-centred,1.0,3.0,3.0,3.0,2.0,3.0
+whitened,0.0,3.0,3.0,3.0,0.0,3.0
+"trajectory-length matching, seed 42",3.0,3.0,2.0,3.0,1.0,3.0
+curvature given global resonance,,,3.0,3.0,,
+transition volatility given mean neighbouring similarity,,,,,,
+transition volatility as SD of 1 - cos (no log),,,,,,
+displacement between first and last two sentences,3.0,3.0,,,,
+displacement between first and last three sentences,3.0,3.0,,,,
+largest_book_left_out,1.0,3.0,3.0,3.0,2.0,3.0
+dialogue_covariate,2.0,3.0,1.0,3.0,2.0,3.0
+texts_without_quotation_marks,0.0,3.0,0.0,3.0,1.0,0.0
+without_over_limit_texts,2.0,3.0,3.0,3.0,2.0,3.0

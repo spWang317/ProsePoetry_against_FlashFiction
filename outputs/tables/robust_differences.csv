@@ -1,0 +1,10 @@
+encoder,measure,main_CR1_and_wild,largest_book_left_out,pool_interval_excludes_0,most_draws,most_draws_trajectory_length,source_text_split,dialogue_covariate,all_parts,robust
+ko-sroberta-multitask,delta,True,True,True,True,True,True,True,True,False
+bge-m3,delta,True,False,True,True,True,True,True,False,False
+multilingual-e5-large,delta,False,False,True,False,True,False,False,False,False
+ko-sroberta-multitask,curvature,True,True,False,False,False,True,False,False,False
+bge-m3,curvature,True,True,False,True,True,True,True,False,False
+multilingual-e5-large,curvature,True,True,False,False,False,True,False,False,False
+ko-sroberta-multitask,global_resonance,True,True,True,True,True,False,True,False,False
+bge-m3,global_resonance,True,True,True,True,True,True,True,True,False
+multilingual-e5-large,global_resonance,False,False,False,False,False,False,False,False,False

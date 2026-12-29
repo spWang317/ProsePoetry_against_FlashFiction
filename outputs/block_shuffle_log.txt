@@ -1,0 +1,7 @@
+ko-sroberta-multitask block 2 texts 758
+ko-sroberta-multitask block 3 texts 742
+bge-m3 block 2 texts 758
+bge-m3 block 3 texts 742
+multilingual-e5-large block 2 texts 758
+multilingual-e5-large block 3 texts 742
+written outputs/tables
